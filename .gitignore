@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environment
+venv/
+env/
+.env
+
+# IDE & System specific
+.idea/
+.vscode/
+.DS_Store
+
+# Output Folder (Hasil generate jangan di-upload)
+hasil_generate/
+
+# Data Files (Opsional: agar data Excel nasabah asli tidak bocor)
+# Kecuali jika Anda ingin mengupload file contoh (dummy)
+*.xlsx
+!data_contoh.xlsx
