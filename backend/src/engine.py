@@ -1,6 +1,7 @@
 import os
 from docxtpl import DocxTemplate
 from datetime import datetime
+import re
 
 class DocGenerator:
     def __init__(self, template_path, output_dir):
@@ -9,6 +10,19 @@ class DocGenerator:
         
         if not os.path.exists(self.output_dir):
             os.makedirs(self.output_dir)
+
+    def extract_placeholders(self):
+        """Extract placeholders like {{ variable }} from the template"""
+        try:
+            doc = DocxTemplate(self.template_path)
+            xml = doc.get_xml()
+            # Simple regex to find {{ variable }} pattern
+            # Note: This is a basic extraction, might not cover complex Jinja2 tags
+            placeholders = set(re.findall(r'\{\{\s*(\w+)\s*\}\}', xml))
+            return list(placeholders)
+        except Exception as e:
+            print(f"Error extracting placeholders: {e}")
+            return []
 
     def process(self, context, filename_key='nama'):
         """

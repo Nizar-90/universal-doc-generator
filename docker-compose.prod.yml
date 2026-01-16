@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # Backend API
+  backend:
+    image: docgen-backend:latest
+    container_name: docgen-backend
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend_data/templates:/app/backend/templates
+      - ./backend_data/output:/app/backend/output
+      - ./backend_data/data:/app/backend/data
+    environment:
+      - CORS_ORIGINS=http://localhost,http://192.168.1.100 # Sesuaikan IP
+      # Koneksi ke Postgres yang SUDAH ADA di server (gunakan IP host docker, biasanya 172.17.0.1 atau IP LAN server)
+      - SUPABASE_URL=postgresql://postgres:password_postgres_anda@172.17.0.1:5432/docgen_db
+    # Security opt penting untuk LXC
+    security_opt:
+      - apparmor:unconfined
+
+  # Frontend
+  frontend:
+    image: docgen-frontend:latest
+    container_name: docgen-frontend
+    restart: always
+    ports:
+      - "8888:80" # Saya ubah ke 8888 karena port 80 mungkin dipakai Nginx Proxy Manager
+    depends_on:
+      - backend
+    security_opt:
+      - apparmor:unconfined

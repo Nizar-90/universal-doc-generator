@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: docgen-backend
+    restart: always
+    # Menambahkan privileged mode untuk mengatasi masalah AppArmor di LXC
+    privileged: true 
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    # Tambahan untuk mengatasi masalah permission di beberapa server on-premise
+    security_opt:
+      - apparmor:unconfined
+    environment:
+      # Adjust this to match your frontend URL/IP
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:80,http://127.0.0.1:80
+    volumes:
+      # Mapping folder agar data tidak hilang saat container restart
+      - ./backend_data/templates:/app/backend/templates
+      - ./backend_data/output:/app/backend/output
+      - ./backend_data/data:/app/backend/data
+
+  # Frontend (Served via Nginx)
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        # Change this to your server IP if accessing from another machine
+        # e.g. http://192.168.1.50:8000/api
+        - VITE_API_URL=http://localhost:8000/api 
+    container_name: docgen-frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend

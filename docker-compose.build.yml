@@ -1,0 +1,16 @@
+version: '3.8'
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: docgen-backend:latest
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        # Ganti dengan IP server Proxmox Anda!
+        # Contoh: http://192.168.1.100:8000/api
+        - VITE_API_URL=http://192.168.1.100:8000/api
+    image: docgen-frontend:latest
